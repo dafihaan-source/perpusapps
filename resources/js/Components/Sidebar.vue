@@ -81,6 +81,23 @@ function isActive(path) {
                 >
                     Data Anggota
                 </Link>
+
+                <p class="px-3 pt-4 text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">
+                    Transaksi
+                </p>
+
+                <!-- Menu menuju daftar peminjaman (sesuai Route::resource('loans', ...)) -->
+                <Link
+                    href="/loans"
+                    :class="[
+                        'block px-3 py-2 rounded-md text-sm font-medium transition',
+                        isActive('/loans')
+                            ? 'bg-gray-900 text-white'
+                            : 'text-gray-300 hover:bg-gray-700 hover:text-white'
+                    ]"
+                >
+                    Peminjaman
+                </Link>
             </nav>
         </div>
 

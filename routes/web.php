@@ -6,6 +6,7 @@ use Inertia\Inertia;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\LoanController;
 
 /*
 |--------------------------------------------------------------------------
@@ -44,6 +45,12 @@ Route::middleware(['auth'])->group(function () {
         ->name('members.search');
     Route::get('members/cek-nis', [MemberController::class, 'cekNis'])
         ->name('members.cek-nis');
+
+        Route::middleware(['auth'])->group(function () {
+    Route::resource('books', BookController::class);
+    Route::resource('members', MemberController::class);
+    Route::resource('loans', LoanController::class)->only(['index', 'create', 'store']);
+});
 
     Route::resource('books', BookController::class);
     Route::resource('members', MemberController::class);
