@@ -13,9 +13,9 @@ class Loan extends Model
 {
     use HasFactory;
 
-    // Aturan denda perpustakaan: Rp1.000 untuk setiap hari keterlambatan.
-    // Jika aturan berubah, cukup ubah angka ini.
-    public const DENDA_PER_HARI = 1000;
+    // Aturan denda perpustakaan: Rp2.000 untuk setiap hari keterlambatan.
+    // Disimpan sebagai konstanta agar angkanya hanya ditulis di SATU tempat.
+    public const DENDA_PER_HARI = 2000;
 
     // Kolom yang boleh diisi lewat create() dan update().
     protected $fillable = [

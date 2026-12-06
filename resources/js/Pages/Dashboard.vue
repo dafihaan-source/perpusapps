@@ -1,17 +1,13 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-// BarChart = komponen grafik yang baru dibuat
 import BarChart from '@/Components/BarChart.vue';
 import { Head } from '@inertiajs/vue3';
 
-// Data dari DashboardController@index:
-// statistik = angka kartu, grafik = label dan jumlah per bulan
 defineProps({
     statistik: Object,
     grafik: Object,
 });
 
-// Mengubah angka 5000 menjadi teks "Rp5.000"
 function formatRupiah(angka) {
     return 'Rp' + Number(angka).toLocaleString('id-ID');
 }
@@ -22,17 +18,13 @@ function formatRupiah(angka) {
 
     <AuthenticatedLayout>
         <template #header>
-            <h2
-                class="text-xl font-semibold leading-tight text-gray-800"
-            >
+            <h2 class="text-xl font-semibold leading-tight text-gray-800">
                 Dashboard
             </h2>
         </template>
 
         <div class="p-4">
-            <!-- Kotak kartu: 1 kolom di layar kecil, 2 di sedang, 4 di besar -->
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-                <!-- KARTU 1: Judul Buku -->
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
                 <div class="rounded-lg border-l-4 border-blue-500 bg-white p-5 shadow-sm">
                     <div class="text-sm text-gray-500">Judul Buku</div>
                     <div class="text-3xl font-bold text-gray-800">
@@ -43,7 +35,6 @@ function formatRupiah(angka) {
                     </div>
                 </div>
 
-                <!-- KARTU 2: Anggota -->
                 <div class="rounded-lg border-l-4 border-green-500 bg-white p-5 shadow-sm">
                     <div class="text-sm text-gray-500">Anggota</div>
                     <div class="text-3xl font-bold text-gray-800">
@@ -54,13 +45,11 @@ function formatRupiah(angka) {
                     </div>
                 </div>
 
-                <!-- KARTU 3: Sedang Dipinjam -->
                 <div class="rounded-lg border-l-4 border-yellow-500 bg-white p-5 shadow-sm">
                     <div class="text-sm text-gray-500">Sedang Dipinjam</div>
                     <div class="text-3xl font-bold text-gray-800">
                         {{ statistik.sedang_dipinjam }}
                     </div>
-                    <!-- Merah jika ada yang terlambat, abu-abu jika tidak -->
                     <div
                         class="text-xs"
                         :class="statistik.terlambat > 0 ? 'text-red-600' : 'text-gray-500'"
@@ -69,7 +58,6 @@ function formatRupiah(angka) {
                     </div>
                 </div>
 
-                <!-- KARTU 4: Total Denda -->
                 <div class="rounded-lg border-l-4 border-red-500 bg-white p-5 shadow-sm">
                     <div class="text-sm text-gray-500">Total Denda</div>
                     <div class="text-3xl font-bold text-gray-800">
@@ -79,12 +67,21 @@ function formatRupiah(angka) {
                         Dari buku yang sudah dikembalikan
                     </div>
                 </div>
+
+                <div class="rounded-lg border-l-4 border-purple-500 bg-white p-5 shadow-sm">
+                    <div class="text-sm text-gray-500">Peminjaman Hari Ini</div>
+                    <div class="text-3xl font-bold text-gray-800">
+                        {{ statistik.peminjaman_hari_ini }}
+                    </div>
+                    <div class="text-xs text-gray-500">
+                        Transaksi pinjam hari ini
+                    </div>
+                </div>
             </div>
 
-            <!-- Kotak grafik -->
             <div class="mt-4 rounded-lg bg-white p-5 shadow-sm">
                 <h3 class="mb-3 font-semibold text-gray-800">
-                    Peminjaman 6 Bulan Terakhir
+                    Peminjaman 12 Bulan Terakhir
                 </h3>
                 <BarChart
                     :label="grafik.label"
