@@ -1,10 +1,32 @@
 <script setup>
+import { ref } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 
 defineProps({
     loans: Object,
 });
+
+// true selama permintaan pengembalian sedang dikirim (tombol dinonaktifkan)
+const memproses = ref(false);
+
+// Mengubah angka 5000 menjadi teks "Rp5.000"
+function formatRupiah(angka) {
+    return 'Rp' + Number(angka).toLocaleString('id-ID');
+}
+
+// Dipanggil saat tombol "Kembalikan" ditekan
+function kembalikan(loan) {
+    if (!confirm('Proses pengembalian buku "' + loan.book.judul + '"?')) {
+        return;
+    }
+
+    router.patch(route('loans.kembalikan', loan.id), {}, {
+        preserveScroll: true,
+        onStart: () => { memproses.value = true; },
+        onFinish: () => { memproses.value = false; },
+    });
+}
 </script>
 
 <template>
@@ -14,6 +36,10 @@ defineProps({
 
             <div v-if="$page.props.flash.success" class="my-2 text-green-700">
                 {{ $page.props.flash.success }}
+            </div>
+
+            <div v-if="$page.props.errors.loan" class="my-2 text-red-600">
+                {{ $page.props.errors.loan }}
             </div>
 
             <div class="my-3">
@@ -28,7 +54,10 @@ defineProps({
                         <th class="border px-3 py-2">Buku</th>
                         <th class="border px-3 py-2">Tanggal Pinjam</th>
                         <th class="border px-3 py-2">Jatuh Tempo</th>
+                        <th class="border px-3 py-2">Tanggal Kembali</th>
                         <th class="border px-3 py-2">Status</th>
+                        <th class="border px-3 py-2">Denda</th>
+                        <th class="border px-3 py-2">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -36,8 +65,9 @@ defineProps({
                         <td class="border px-3 py-2">{{ loan.member.nama }}</td>
                         <td class="border px-3 py-2">{{ loan.book.kode_buku }}</td>
                         <td class="border px-3 py-2">{{ loan.book.judul }}</td>
-                        <td class="border px-3 py-2">{{ loan.tanggal_pinjam }}</td>
-                        <td class="border px-3 py-2">{{ loan.tanggal_kembali_rencana }}</td>
+                        <td class="border whitespace-nowrap px-3 py-2">{{ loan.tanggal_pinjam }}</td>
+                        <td class="border whitespace-nowrap px-3 py-2">{{ loan.tanggal_kembali_rencana }}</td>
+                        <td class="border whitespace-nowrap px-3 py-2">{{ loan.tanggal_kembali || '-' }}</td>
                         <td class="border px-3 py-2">
                             <span
                                 :class="loan.status === 'dipinjam' ? 'text-yellow-700' : 'text-green-700'"
@@ -45,9 +75,37 @@ defineProps({
                                 {{ loan.status }}
                             </span>
                         </td>
+                        <td class="border px-3 py-2">
+                            <!-- Sudah dikembalikan: denda yang tersimpan -->
+                            <span v-if="loan.status === 'dikembalikan'">
+                                {{ formatRupiah(loan.denda) }}
+                            </span>
+                            <!-- Masih dipinjam dan terlambat: denda berjalan -->
+                            <span
+                                v-else-if="loan.hari_terlambat !== 0"
+                                class="text-red-600"
+                            >
+                                Terlambat {{ loan.hari_terlambat }} hari
+                                ({{ formatRupiah(loan.perkiraan_denda) }})
+                            </span>
+                            <!-- Masih dipinjam, belum terlambat -->
+                            <span v-else>-</span>
+                        </td>
+                        <td class="border px-3 py-2">
+                            <button
+                                v-if="loan.status === 'dipinjam'"
+                                type="button"
+                                :disabled="memproses"
+                                class="text-blue-700 underline"
+                                @click="kembalikan(loan)"
+                            >
+                                Kembalikan
+                            </button>
+                            <span v-else>-</span>
+                        </td>
                     </tr>
                     <tr v-if="loans.data.length === 0">
-                        <td colspan="6" class="border px-3 py-2">Belum ada data peminjaman.</td>
+                        <td colspan="9" class="border px-3 py-2">Belum ada data peminjaman.</td>
                     </tr>
                 </tbody>
             </table>
